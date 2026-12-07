@@ -1,3 +1,4 @@
+
 <div align="center">
 
 <img src="docs/images/gilded_salon_hero.jpg" alt="Decorum — Gilded Age Salon Card Table" width="100%" />
@@ -93,6 +94,9 @@ Tap **"Play vs. Computer (No Sign-In)"** on the welcome screen to choose **1, 2,
 - Bots evaluate hand strength, Decree trumps, target Poise bids, and trick-winning probabilities (`computeBotBid`, `computeBotCardCode`), and even chime in when Harmony strikes.
 
 <br clear="left" />
+
+<img width="271" height="592" alt="Screenshot 2026-12-07 at 2 36 33 PM" src="https://github.com/user-attachments/assets/b4e8a1a1-f3f4-4818-80b5-6c6e73bc01a9" />
+<img width="271" height="592" alt="Screenshot 2026-12-07 at 2 36 33 PM" src="https://github.com/user-attachments/assets/0c7445d9-e010-4482-bba4-49e86b7fc620" />
 
 ---
 
