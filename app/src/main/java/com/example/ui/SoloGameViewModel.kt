@@ -107,6 +107,12 @@ class SoloGameViewModel : ViewModel() {
         scheduleBotTurnIfNeeded(match)
     }
 
+    fun restartSameTable() {
+        val current = (_matchState.value as? UiState.Success)?.data
+        val count = current?.seatOrder?.size ?: 2
+        startNewSoloGame(count)
+    }
+
     fun clearError() {
         _errorBanner.value = null
     }

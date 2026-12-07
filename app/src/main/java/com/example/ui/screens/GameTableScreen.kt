@@ -137,6 +137,7 @@ fun GameTableScreen(
         onSendMessage = { senderName, text, emoji, memberUids ->
             viewModel.sendChatMessage(senderName, text, emoji, memberUids)
         },
+        onPlayAgain = null,
         onExit = onExitToLobby
     )
 }
@@ -170,6 +171,7 @@ fun SoloGameScreen(
         onSendMessage = { _, text, emoji, _ ->
             viewModel.sendChatMessage(text, emoji)
         },
+        onPlayAgain = { viewModel.restartSameTable() },
         onExit = onExitToWelcome
     )
 }
@@ -192,6 +194,7 @@ private fun GameTableScaffold(
     onPlayCard: (String) -> Unit,
     onNextRound: () -> Unit,
     onSendMessage: (senderName: String, text: String, reactionEmoji: String?, memberUids: List<String>) -> Unit,
+    onPlayAgain: (() -> Unit)?,
     onExit: () -> Unit
 ) {
     BackHandler { onExit() }
@@ -335,6 +338,7 @@ private fun GameTableScaffold(
                                     match = match,
                                     currentUserId = currentUserId,
                                     exitLabel = exitLabel,
+                                    onPlayAgain = onPlayAgain,
                                     onReturnToLobby = onExit
                                 )
                             }
@@ -1242,6 +1246,7 @@ private fun MatchFinishedContent(
     match: Match,
     currentUserId: String,
     exitLabel: String,
+    onPlayAgain: (() -> Unit)?,
     onReturnToLobby: () -> Unit
 ) {
     val winnerName = match.playerNames[match.winnerSeatId] ?: "Champion"
@@ -1287,14 +1292,35 @@ private fun MatchFinishedContent(
 
         ScoreboardCard(match = match, currentUserId = currentUserId)
 
-        Button(
-            onClick = onReturnToLobby,
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(54.dp)
-                .testTag("return_to_lobby_button")
-        ) {
-            Text(exitLabel, style = MaterialTheme.typography.titleMedium)
+        if (onPlayAgain != null) {
+            Button(
+                onClick = onPlayAgain,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(54.dp)
+                    .testTag("play_again_solo_button")
+            ) {
+                Text("Play Again", style = MaterialTheme.typography.titleMedium)
+            }
+            OutlinedButton(
+                onClick = onReturnToLobby,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(50.dp)
+                    .testTag("return_to_lobby_button")
+            ) {
+                Text(exitLabel, style = MaterialTheme.typography.titleMedium)
+            }
+        } else {
+            Button(
+                onClick = onReturnToLobby,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(54.dp)
+                    .testTag("return_to_lobby_button")
+            ) {
+                Text(exitLabel, style = MaterialTheme.typography.titleMedium)
+            }
         }
     }
 }

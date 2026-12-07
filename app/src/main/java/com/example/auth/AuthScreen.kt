@@ -135,12 +135,12 @@ fun AuthScreen(
                 style = MaterialTheme.typography.displayLarge,
                 color = MaterialTheme.colorScheme.onBackground
             )
-            Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(14.dp))
 
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(210.dp)
+                    .height(178.dp)
                     .clip(MaterialTheme.shapes.large),
                 contentAlignment = Alignment.Center
             ) {
@@ -193,7 +193,7 @@ fun AuthScreen(
                 }
             }
 
-            Spacer(modifier = Modifier.height(20.dp))
+            Spacer(modifier = Modifier.height(16.dp))
 
             Card(
                 colors = CardDefaults.cardColors(
@@ -204,8 +204,8 @@ fun AuthScreen(
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Column(
-                    modifier = Modifier.padding(20.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                    modifier = Modifier.padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     FeatureRow(
                         icon = Icons.Filled.Groups,
@@ -304,7 +304,8 @@ fun AuthScreen(
                             FilterChip(
                                 selected = selectedPlayers == count,
                                 onClick = { selectedPlayers = count },
-                                label = { Text("${count - 1} Bot${if (count > 2) "s" else ""}") }
+                                label = { Text("${count - 1} Bot${if (count > 2) "s" else ""}") },
+                                modifier = Modifier.testTag("solo_bot_chip_$count")
                             )
                         }
                     }
