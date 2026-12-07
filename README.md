@@ -181,3 +181,7 @@ firebase emulators:exec --only firestore "node --test firestore.test.js"
 *Crafted with Poise &middot; Emerald Baize &middot; Burnished Gold*
 
 </div>
+
+## Author
+
+Made by [Vincent Kovar](https://github.com/VincentKovar).
