@@ -1,0 +1,299 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated player profile, notification preference, and lifetime Decorum career statistics.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated Firebase UID of the user."
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Player display name shown at the Decorum table."
+        },
+        "email": {
+          "type": "string",
+          "description": "Private Google account email address."
+        },
+        "notificationsEnabled": {
+          "type": "boolean",
+          "description": "Whether turn alert notifications are enabled."
+        },
+        "gamesPlayed": {
+          "type": "integer",
+          "description": "Total completed Decorum matches."
+        },
+        "gamesWon": {
+          "type": "integer",
+          "description": "Total Decorum matches won."
+        },
+        "totalPrestige": {
+          "type": "integer",
+          "description": "Cumulative Prestige points earned."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of profile creation via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last profile update via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "displayName",
+        "notificationsEnabled",
+        "gamesPlayed",
+        "gamesWon",
+        "totalPrestige",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Match": {
+      "title": "Match",
+      "description": "Real-time Decorum multiplayer lobby and active card game state.",
+      "type": "object",
+      "properties": {
+        "hostUid": {
+          "type": "string",
+          "description": "Firebase UID of the room host."
+        },
+        "title": {
+          "type": "string",
+          "description": "Salon lobby title."
+        },
+        "roomCode": {
+          "type": "string",
+          "description": "6-character uppercase alphanumeric room code."
+        },
+        "publicRoom": {
+          "type": "boolean",
+          "description": "Whether the room is listed in public matchmaking and open lobbies."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["waiting", "bidding", "playing", "round_summary", "finished"],
+          "description": "Current lifecycle phase of the match."
+        },
+        "maxPlayers": {
+          "type": "integer",
+          "description": "Maximum seats in the match (2 to 4)."
+        },
+        "memberUids": {
+          "type": "array",
+          "description": "Authenticated human Firebase UIDs participating in this match."
+        },
+        "seatOrder": {
+          "type": "array",
+          "description": "Ordered seat identifiers around the table (human UIDs or automaton bot IDs)."
+        },
+        "playerNames": {
+          "type": "object",
+          "description": "Map of seatId to display name."
+        },
+        "readyUids": {
+          "type": "array",
+          "description": "List of seatIds marked ready in the lobby."
+        },
+        "roundNumber": {
+          "type": "integer",
+          "description": "Current round number (1 to 3)."
+        },
+        "maxRounds": {
+          "type": "integer",
+          "description": "Total rounds in the match (3)."
+        },
+        "decreeSuit": {
+          "type": "string",
+          "enum": ["", "VELVET", "GILT", "SAGE", "SLATE"],
+          "description": "Trump decree suit for the active round."
+        },
+        "decreeCardCode": {
+          "type": "string",
+          "description": "Card code revealed as the round Decree."
+        },
+        "leadSuit": {
+          "type": "string",
+          "enum": ["", "VELVET", "GILT", "SAGE", "SLATE"],
+          "description": "Suit of the first card played in the current trick."
+        },
+        "currentTurnSeatId": {
+          "type": "string",
+          "description": "SeatId whose turn it is to bid or play."
+        },
+        "dealerIndex": {
+          "type": "integer",
+          "description": "Index into seatOrder of the current round dealer."
+        },
+        "trickNumber": {
+          "type": "integer",
+          "description": "Current trick index in the round (0 to 7)."
+        },
+        "hands": {
+          "type": "object",
+          "description": "Map of seatId to array of card codes remaining in hand."
+        },
+        "bids": {
+          "type": "object",
+          "description": "Map of seatId to Poise trick bid (-1 if pending)."
+        },
+        "tricksWon": {
+          "type": "object",
+          "description": "Map of seatId to tricks won in the current round."
+        },
+        "harmonyBonus": {
+          "type": "object",
+          "description": "Map of seatId to Harmony equal-rank bonus points in the current round."
+        },
+        "scores": {
+          "type": "object",
+          "description": "Map of seatId to cumulative Prestige score."
+        },
+        "tableCards": {
+          "type": "array",
+          "description": "Ordered list of played card entries ({seatId, card}) on the table."
+        },
+        "lastTrickWinnerSeatId": {
+          "type": "string",
+          "description": "SeatId that won the previous trick."
+        },
+        "lastTrickNote": {
+          "type": "string",
+          "description": "Summary banner for the latest trick or round action."
+        },
+        "winnerSeatId": {
+          "type": "string",
+          "description": "Winning seatId once status reaches finished."
+        },
+        "updatedByUid": {
+          "type": "string",
+          "description": "Authenticated UID of the client committing the state update."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of match creation via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last match update via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "hostUid",
+        "title",
+        "roomCode",
+        "publicRoom",
+        "status",
+        "maxPlayers",
+        "memberUids",
+        "seatOrder",
+        "playerNames",
+        "readyUids",
+        "roundNumber",
+        "maxRounds",
+        "decreeSuit",
+        "decreeCardCode",
+        "leadSuit",
+        "currentTurnSeatId",
+        "dealerIndex",
+        "trickNumber",
+        "hands",
+        "bids",
+        "tricksWon",
+        "harmonyBonus",
+        "scores",
+        "tableCards",
+        "lastTrickWinnerSeatId",
+        "lastTrickNote",
+        "winnerSeatId",
+        "updatedByUid",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "RoomCodeLookup": {
+      "title": "RoomCodeLookup",
+      "description": "Direct room code lookup mapping a 6-character code to a matchId without exposing private lobbies to queries.",
+      "type": "object",
+      "properties": {
+        "matchId": {
+          "type": "string",
+          "description": "Referenced match document ID."
+        },
+        "hostUid": {
+          "type": "string",
+          "description": "Authenticated UID of the room host."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of room code creation via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": ["matchId", "hostUid", "createdAt"]
+    },
+    "ChatMessage": {
+      "title": "ChatMessage",
+      "description": "Real-time in-game chat message and emoji reaction.",
+      "type": "object",
+      "properties": {
+        "matchId": {
+          "type": "string",
+          "description": "Parent match ID."
+        },
+        "senderUid": {
+          "type": "string",
+          "description": "Authenticated UID of the sender."
+        },
+        "senderName": {
+          "type": "string",
+          "description": "Display name of the sender."
+        },
+        "text": {
+          "type": "string",
+          "description": "Message body supporting text and Unicode emojis."
+        },
+        "reactionEmoji": {
+          "type": "string",
+          "description": "Optional quick reaction emoji badge."
+        },
+        "memberUids": {
+          "type": "array",
+          "description": "Denormalized memberUids from the parent match for local rule evaluation."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of message creation via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": ["matchId", "senderUid", "senderName", "text", "memberUids", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Owner-isolated player profiles and career stats."
+    },
+    "/room_codes/{roomCode}": {
+      "schema": { "$ref": "#/entities/RoomCodeLookup" },
+      "description": "Direct get-only lookup for joining lobbies by 6-character code."
+    },
+    "/matches/{matchId}": {
+      "schema": { "$ref": "#/entities/Match" },
+      "description": "Decorum multiplayer lobbies and real-time match state."
+    },
+    "/matches/{matchId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/ChatMessage" },
+      "description": "In-game emoji chat messages scoped to match members."
+    }
+  }
+}

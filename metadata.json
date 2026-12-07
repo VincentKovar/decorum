@@ -1,0 +1,6 @@
+{
+  "name": "Decorum",
+  "description": "Real-time multiplayer card game Decorum with Firebase lobbies, matchmaking, animated card play, turn notifications, and emoji chat.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
