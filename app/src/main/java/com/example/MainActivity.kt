@@ -28,7 +28,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
-import com.example.auth.AuthScreen
 import com.example.auth.signOut
 import com.example.data.DecorumRepository
 import com.example.model.MatchStatus
@@ -38,6 +37,7 @@ import com.example.ui.MatchViewModel
 import com.example.ui.SoloGameViewModel
 import com.example.ui.UiState
 import com.example.ui.screens.GameTableScreen
+import com.example.ui.screens.GuestLobbyHubScreen
 import com.example.ui.screens.LobbyHubScreen
 import com.example.ui.screens.SoloGameScreen
 import com.example.ui.theme.DecorumTheme
@@ -110,30 +110,31 @@ private fun DecorumRoot(
 
     val user = currentUser
     if (user == null) {
-        val activeSoloCount = soloPlayerCount
-        if (activeSoloCount == null) {
-            AuthScreen(
-                onAuthSuccess = { currentUser = firebaseAuth?.currentUser },
-                onPlayOffline = { playerCount ->
-                    soloSessionCounter++
-                    soloPlayerCount = playerCount
-                }
-            )
-        } else {
-            val soloViewModel: SoloGameViewModel = viewModel(
-                key = "solo_${soloSessionCounter}_$activeSoloCount",
-                factory = viewModelFactory {
-                    initializer {
-                        SoloGameViewModel().apply {
-                            startNewSoloGame(activeSoloCount)
+        Crossfade(targetState = soloPlayerCount, label = "guest_hub_nav") { activeSoloCount ->
+            if (activeSoloCount == null) {
+                GuestLobbyHubScreen(
+                    onPlaySolo = { playerCount ->
+                        soloSessionCounter++
+                        soloPlayerCount = playerCount
+                    },
+                    onAuthSuccess = { currentUser = firebaseAuth?.currentUser }
+                )
+            } else {
+                val soloViewModel: SoloGameViewModel = viewModel(
+                    key = "solo_${soloSessionCounter}_$activeSoloCount",
+                    factory = viewModelFactory {
+                        initializer {
+                            SoloGameViewModel().apply {
+                                startNewSoloGame(activeSoloCount)
+                            }
                         }
                     }
-                }
-            )
-            SoloGameScreen(
-                viewModel = soloViewModel,
-                onExitToWelcome = { soloPlayerCount = null }
-            )
+                )
+                SoloGameScreen(
+                    viewModel = soloViewModel,
+                    onExitToWelcome = { soloPlayerCount = null }
+                )
+            }
         }
     } else {
         key(user.uid) {
@@ -174,6 +175,8 @@ private fun AuthenticatedDecorumApp(
     )
 
     var activeMatchId by remember(currentUserId) { mutableStateOf<String?>(null) }
+    var soloPlayerCount by rememberSaveable(currentUserId) { mutableStateOf<Int?>(null) }
+    var soloSessionCounter by rememberSaveable(currentUserId) { mutableIntStateOf(0) }
     var isAppForeground by remember { mutableStateOf(true) }
 
     DisposableEffect(lifecycleOwner) {
@@ -190,6 +193,7 @@ private fun AuthenticatedDecorumApp(
 
     LaunchedEffect(deepLinkMatchId) {
         if (!deepLinkMatchId.isNullOrBlank()) {
+            soloPlayerCount = null
             activeMatchId = deepLinkMatchId
             onDeepLinkConsumed()
         }
@@ -233,39 +237,71 @@ private fun AuthenticatedDecorumApp(
         }
     }
 
-    Crossfade(targetState = activeMatchId, label = "decorum_nav") { matchId ->
-        if (matchId == null) {
-            LobbyHubScreen(
-                viewModel = lobbyViewModel,
-                currentUserId = currentUserId,
-                fallbackDisplayName = fallbackDisplayName,
-                onOpenMatch = { id -> activeMatchId = id },
-                onSignOutClicked = {
-                    activeMatchId = null
-                    signOut(credentialManager, scope)
-                }
-            )
-        } else {
-            val matchViewModel: MatchViewModel = viewModel(
-                key = "${currentUserId}_$matchId",
-                factory = viewModelFactory {
-                    initializer {
-                        val app = checkNotNull(this[APPLICATION_KEY]) {
-                            "APPLICATION_KEY missing from CreationExtras"
-                        }
-                        val databaseId = app.getString(R.string.firestore_database_id)
-                        val db = FirebaseFirestore.getInstance(databaseId)
-                        MatchViewModel(DecorumRepository(db), currentUserId, matchId)
-                    }
-                }
-            )
+    val navTarget = when {
+        soloPlayerCount != null -> "solo_${soloSessionCounter}_$soloPlayerCount"
+        activeMatchId != null -> "match_$activeMatchId"
+        else -> "hub"
+    }
 
-            GameTableScreen(
-                viewModel = matchViewModel,
-                currentUserId = currentUserId,
-                fallbackDisplayName = fallbackDisplayName,
-                onExitToLobby = { activeMatchId = null }
-            )
+    Crossfade(targetState = navTarget, label = "decorum_nav") { target ->
+        when {
+            target.startsWith("solo_") -> {
+                val count = soloPlayerCount ?: 2
+                val soloViewModel: SoloGameViewModel = viewModel(
+                    key = "${currentUserId}_$target",
+                    factory = viewModelFactory {
+                        initializer {
+                            SoloGameViewModel().apply {
+                                startNewSoloGame(count)
+                            }
+                        }
+                    }
+                )
+                SoloGameScreen(
+                    viewModel = soloViewModel,
+                    onExitToWelcome = { soloPlayerCount = null }
+                )
+            }
+            target.startsWith("match_") -> {
+                val matchId = activeMatchId!!
+                val matchViewModel: MatchViewModel = viewModel(
+                    key = "${currentUserId}_$matchId",
+                    factory = viewModelFactory {
+                        initializer {
+                            val app = checkNotNull(this[APPLICATION_KEY]) {
+                                "APPLICATION_KEY missing from CreationExtras"
+                            }
+                            val databaseId = app.getString(R.string.firestore_database_id)
+                            val db = FirebaseFirestore.getInstance(databaseId)
+                            MatchViewModel(DecorumRepository(db), currentUserId, matchId)
+                        }
+                    }
+                )
+
+                GameTableScreen(
+                    viewModel = matchViewModel,
+                    currentUserId = currentUserId,
+                    fallbackDisplayName = fallbackDisplayName,
+                    onExitToLobby = { activeMatchId = null }
+                )
+            }
+            else -> {
+                LobbyHubScreen(
+                    viewModel = lobbyViewModel,
+                    currentUserId = currentUserId,
+                    fallbackDisplayName = fallbackDisplayName,
+                    onOpenMatch = { id -> activeMatchId = id },
+                    onPlaySolo = { count ->
+                        soloSessionCounter++
+                        soloPlayerCount = count
+                    },
+                    onSignOutClicked = {
+                        activeMatchId = null
+                        soloPlayerCount = null
+                        signOut(credentialManager, scope)
+                    }
+                )
+            }
         }
     }
 }

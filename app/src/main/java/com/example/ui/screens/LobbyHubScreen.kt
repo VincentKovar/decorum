@@ -40,6 +40,7 @@ import androidx.compose.material.icons.filled.Key
 import androidx.compose.material.icons.filled.NotificationsActive
 import androidx.compose.material.icons.filled.NotificationsOff
 import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.SmartToy
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -94,6 +95,7 @@ fun LobbyHubScreen(
     currentUserId: String,
     fallbackDisplayName: String,
     onOpenMatch: (String) -> Unit,
+    onPlaySolo: (Int) -> Unit,
     onSignOutClicked: () -> Unit
 ) {
     val context = LocalContext.current
@@ -368,6 +370,29 @@ fun LobbyHubScreen(
                                 Spacer(Modifier.width(6.dp))
                                 Text(stringResource(R.string.join_by_code))
                             }
+                        }
+
+                        OutlinedButton(
+                            onClick = { onPlaySolo(2) },
+                            enabled = !isBusy,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(48.dp)
+                                .testTag("hub_solo_practice_button"),
+                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.45f)),
+                            shape = MaterialTheme.shapes.medium
+                        ) {
+                            Icon(
+                                imageVector = Icons.Filled.SmartToy,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.size(18.dp)
+                            )
+                            Spacer(Modifier.width(8.dp))
+                            Text(
+                                text = "Solo Practice vs. Computer (Offline)",
+                                color = MaterialTheme.colorScheme.onSurface
+                            )
                         }
                     }
                 }

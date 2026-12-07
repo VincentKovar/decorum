@@ -41,31 +41,33 @@ class SoloOfflineCujTest {
     val composeRule = createAndroidComposeRule<MainActivity>()
 
     @Test
-    fun `unauthenticated user can launch solo match from welcome screen without logging in`() {
+    fun `unauthenticated user opens straight into salon hub and starts solo match without logging in`() {
         val context = ApplicationProvider.getApplicationContext<android.content.Context>()
         if (FirebaseApp.getApps(context).isNotEmpty()) {
             assertNull("User must start signed out", Firebase.auth.currentUser)
         }
 
         composeRule.waitForIdle()
-        composeRule.onNodeWithTag("play_offline_button")
+        composeRule.onNodeWithText("Playing as Guest • Solo Ready").assertIsDisplayed()
+        composeRule.onNodeWithTag("solo_bot_chip_3")
             .performScrollTo()
             .assertIsDisplayed()
             .performClick()
 
-        composeRule.waitForIdle()
-        composeRule.onNodeWithTag("solo_bot_chip_3")
-            .assertIsDisplayed()
-            .performClick()
-
-        composeRule.onNodeWithTag("confirm_solo_deal_button")
+        composeRule.onNodeWithTag("deal_solo_match_button")
+            .performScrollTo()
             .assertIsDisplayed()
             .performClick()
 
         composeRule.waitForIdle()
         composeRule.onNodeWithText("Solo Salon (3P)").assertIsDisplayed()
         composeRule.onNodeWithTag("open_chat_button").assertIsDisplayed()
-        composeRule.onNodeWithTag("table_back_button").assertIsDisplayed()
+        composeRule.onNodeWithTag("table_back_button")
+            .assertIsDisplayed()
+            .performClick()
+
+        composeRule.waitForIdle()
+        composeRule.onNodeWithText("Playing as Guest • Solo Ready").assertIsDisplayed()
     }
 
     @OptIn(ExperimentalCoroutinesApi::class)

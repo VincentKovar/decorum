@@ -159,7 +159,7 @@ fun SoloGameScreen(
         errorBanner = errorBanner,
         currentUserId = SoloGameViewModel.LOCAL_PLAYER_ID,
         fallbackDisplayName = "You",
-        exitLabel = "Back to Welcome",
+        exitLabel = "Back to Salon Hub",
         onClearError = { viewModel.clearError() },
         onToggleReady = {},
         onAddAutomaton = {},

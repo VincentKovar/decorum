@@ -3,6 +3,8 @@
     <string name="tagline_salon">THE ART OF POISE &amp; TRICKS</string>
     <string name="sign_in_with_google">Sign in with Google</string>
     <string name="play_vs_computer">Play vs. Computer (No Sign-In)</string>
+    <string name="deal_solo_match">Deal Solo Match</string>
+    <string name="playing_as_guest">Playing as Guest • Solo Ready</string>
     <string name="sign_out">Sign Out</string>
     <string name="quick_match">Quick Match</string>
     <string name="create_table">Create Table</string>
